@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPV Advanced Visualizations | IIT KGP Mining Engineering</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#1a3a5c;--orange:#e8722a;--bg:#f5f7fa;--card:#fff;--text:#222;--muted:#666;
+--safe:#27500A;--caution:#BA7517;--warning:#E24B4A;--danger:#791F1F;--radius:12px;--shadow:0 4px 20px rgba(0,0,0,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.header{background:linear-gradient(135deg,var(--navy),#2c5f8a);color:#fff;padding:28px 32px;text-align:center}
+.header h1{font-size:1.6rem;margin-bottom:4px}.header p{opacity:.8;font-size:.9rem}
+.tabs{display:flex;gap:0;background:var(--navy);padding:0 24px}
+.tab{padding:12px 24px;color:rgba(255,255,255,.6);cursor:pointer;border-bottom:3px solid transparent;font-weight:600;transition:.2s}
+.tab:hover,.tab.active{color:#fff;border-bottom-color:var(--orange)}
+.panel{display:none;padding:24px;max-width:1200px;margin:0 auto}.panel.active{display:block}
+.controls{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
+.ctrl{flex:1;min-width:200px;background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.ctrl label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px}
+.ctrl .val{font-size:1.1rem;font-weight:700;color:var(--navy)}
+input[type=range]{width:100%;accent-color:var(--orange);margin-top:4px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.stat{background:var(--card);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow);flex:1;min-width:140px;text-align:center}
+.stat .v{font-size:1.4rem;font-weight:700;color:var(--orange)}.stat .l{font-size:.75rem;color:var(--muted)}
+.btns{display:flex;gap:8px;margin:8px 0}
+button{padding:8px 20px;border:none;border-radius:8px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{background:#d4651f}
+.btn-secondary{background:var(--navy);color:#fff}.btn-secondary:hover{background:#143050}
+.btn-outline{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+canvas{border-radius:var(--radius);box-shadow:var(--shadow);background:#111}
+.chart-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px}
+.chart-box{flex:1;min-width:300px;background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.tooltip{position:absolute;background:rgba(0,0,0,.85);color:#fff;padding:6px 10px;border-radius:6px;font-size:.8rem;pointer-events:none;display:none;z-index:10}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>💥 Blast PPV — Advanced Interactive Visualizations</h1>
+<p>M.Tech Thesis | Saurabh Kumar (21MI33020) | IIT Kharagpur Mining Engineering</p>
+</div>
+<div class="tabs">
+<div class="tab active" onclick="showTab(0)">🌊 Wave Propagation</div>
+<div class="tab" onclick="showTab(1)">📐 3D Response Surface</div>
+<div class="tab" onclick="showTab(2)">⏱️ Delay Optimizer</div>
+</div>
+
+<!-- ═══════════════ PANEL A: WAVE PROPAGATION ═══════════════ -->
+<div class="panel active" id="panelA">
+<div class="controls">
+<div class="ctrl"><label>Max Charge per Delay (kg)</label><input type="range" id="wQ" min="50" max="600" value="200" oninput="updateWave()"><div class="val" id="wQv">200</div></div>
+<div class="ctrl"><label>Rock Density (g/cc)</label><input type="range" id="wRho" min="180" max="280" value="230" oninput="updateWave()"><div class="val" id="wRhov">2.30</div></div>
+<div class="ctrl"><label>Attenuation α</label><input type="range" id="wAlpha" min="120" max="220" value="156" oninput="updateWave()"><div class="val" id="wAlphav">1.56</div></div>
+</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+<div><canvas id="waveCanvas" width="430" height="400"></canvas>
+<div class="btns"><button class="btn-primary" onclick="startAnim()">▶ Animate</button><button class="btn-secondary" onclick="stopAnim()">⏹ Stop</button><button class="btn-outline" onclick="resetWave()">↻ Reset</button></div></div>
+<div class="stats" style="flex-direction:column">
+<div class="stat"><div class="v" id="safeR">—</div><div class="l">Safe Radius (m) at 5mm/s</div></div>
+<div class="stat"><div class="v" id="peakPPV">—</div><div class="l">Peak Near-field PPV</div></div>
+<div class="stat"><div class="v" id="zoneInfo">—</div><div class="l">DGMS Zone Legend</div></div>
+<div style="background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);font-size:.8rem">
+<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><span style="width:16px;height:16px;background:#27500A;border-radius:3px;display:inline-block"></span> Safe (≤5 mm/s)</div>
+<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><span style="width:16px;height:16px;background:#BA7517;border-radius:3px;display:inline-block"></span> Caution (5-10)</div>
+<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><span style="width:16px;height:16px;background:#E24B4A;border-radius:3px;display:inline-block"></span> Warning (10-25)</div>
+<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><span style="width:16px;height:16px;background:#791F1F;border-radius:3px;display:inline-block"></span> Danger (>25)</div>
+</div></div></div></div>
+
+<!-- ═══════════════ PANEL B: 3D SURFACE ═══════════════ -->
+<div class="panel" id="panelB">
+<div class="controls">
+<div class="ctrl"><label>Rotate X (°)</label><input type="range" id="rX" min="-60" max="60" value="-30" oninput="draw3D()"><div class="val" id="rXv">-30</div></div>
+<div class="ctrl"><label>Rotate Y (°)</label><input type="range" id="rY" min="-80" max="80" value="35" oninput="draw3D()"><div class="val" id="rYv">35</div></div>
+<div class="ctrl"><label>Color Max PPV</label><input type="range" id="cMax" min="10" max="200" value="100" oninput="draw3D()"><div class="val" id="cMaxv">100</div></div>
+</div>
+<div style="position:relative"><canvas id="surfCanvas" width="700" height="500"></canvas><div class="tooltip" id="surfTip"></div></div>
+</div>
+
+<!-- ═══════════════ PANEL C: DELAY OPTIMIZER ═══════════════ -->
+<div class="panel" id="panelC">
+<div class="controls">
+<div class="ctrl"><label>Charge/Hole (kg)</label><input type="range" id="dQ" min="20" max="200" value="80" oninput="updateDelay()"><div class="val" id="dQv">80</div></div>
+<div class="ctrl"><label>Holes/Row</label><input type="range" id="dH" min="2" max="12" value="5" oninput="updateDelay()"><div class="val" id="dHv">5</div></div>
+<div class="ctrl"><label>Num Rows</label><input type="range" id="dR" min="1" max="8" value="4" oninput="updateDelay()"><div class="val" id="dRv">4</div></div>
+<div class="ctrl"><label>Delay Interval (ms)</label><input type="range" id="dDt" min="8" max="200" value="50" oninput="updateDelay()"><div class="val" id="dDtv">50</div></div>
+<div class="ctrl"><label>Distance (m)</label><input type="range" id="dD" min="50" max="1500" value="500" oninput="updateDelay()"><div class="val" id="dDv">500</div></div>
+</div>
+<div class="stats">
+<div class="stat"><div class="v" id="dMaxQ">—</div><div class="l">Max Charge/Delay (kg)</div></div>
+<div class="stat"><div class="v" id="dPPVs">—</div><div class="l">PPV Simultaneous</div></div>
+<div class="stat"><div class="v" id="dPPVd">—</div><div class="l">PPV Delayed</div></div>
+<div class="stat"><div class="v" id="dRed">—</div><div class="l">% Reduction</div></div>
+</div>
+<div class="chart-row">
+<div class="chart-box"><canvas id="barChart" height="280"></canvas></div>
+<div class="chart-box"><canvas id="waveChart" height="280"></canvas></div>
+</div></div>
+
+<script>
+const K=1142,tabs=document.querySelectorAll('.tab'),panels=document.querySelectorAll('.panel');
+function showTab(i){tabs.forEach((t,j)=>{t.classList.toggle('active',j===i)});panels.forEach((p,j)=>{p.classList.toggle('active',j===i)});if(i===1)draw3D();if(i===2)updateDelay()}
+
+/* ═══ FEATURE A: WAVE PROPAGATION ═══ */
+let animId=null,rings=[],frame=0;
+function ppvAt(dist,Q,alpha){const sd=dist/Math.sqrt(Q);return sd>0.1?K*Math.pow(sd,-alpha):9999}
+function zoneColor(ppv){if(ppv<=5)return[39,80,10];if(ppv<=10)return[186,117,23];if(ppv<=25)return[226,75,74];return[121,31,31]}
+function updateWave(){const Q=+document.getElementById('wQ').value,rho=(+document.getElementById('wRho').value)/100,alpha=(+document.getElementById('wAlpha').value)/100;
+document.getElementById('wQv').textContent=Q;document.getElementById('wRhov').textContent=rho.toFixed(2);document.getElementById('wAlphav').textContent=alpha.toFixed(2);
+drawWaveStatic(Q,alpha);const sr=(5/K)**(-1/alpha)*Math.sqrt(Q);document.getElementById('safeR').textContent=sr.toFixed(0)+' m';
+document.getElementById('peakPPV').textContent=ppvAt(10,Q,alpha).toFixed(1)+' mm/s'}
+function drawWaveStatic(Q,alpha){const c=document.getElementById('waveCanvas'),ctx=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,cy=H/2,scale=W/1400;
+const img=ctx.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x-cx)/scale,dy=(y-cy)/scale,dist=Math.sqrt(dx*dx+dy*dy);
+const ppv=dist<5?999:ppvAt(dist,Q,alpha);const[r,g,b]=zoneColor(ppv);const i=(y*W+x)*4;img.data[i]=r;img.data[i+1]=g;img.data[i+2]=b;img.data[i+3]=220}
+ctx.putImageData(img,0,0);
+// Grid rings
+ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(200,200,200,.4)';ctx.lineWidth=1;
+[200,400,600].forEach(d=>{const r=d*scale;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px sans-serif';ctx.fillText(d+'m',cx+r+3,cy-3)});
+// Safe radius circle
+const sr5=(5/K)**(-1/alpha)*Math.sqrt(Q)*scale;ctx.setLineDash([6,4]);ctx.strokeStyle='#fff';ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(cx,cy,sr5,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.fillText('5 mm/s limit',cx+sr5+4,cy);
+ctx.setLineDash([]);ctx.fillStyle='#e8722a';ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fill()}
+function animLoop(){const Q=+document.getElementById('wQ').value,alpha=(+document.getElementById('wAlpha').value)/100;
+drawWaveStatic(Q,alpha);const c=document.getElementById('waveCanvas'),ctx=c.getContext('2d'),cx=c.width/2,cy=c.height/2;
+frame++;if(frame%18===0)rings.push({r:0,age:0});
+rings=rings.filter(r=>r.age<80);rings.forEach(ring=>{ring.r+=5;ring.age++;const a=Math.max(0,1-ring.age/80);
+ctx.beginPath();ctx.arc(cx,cy,ring.r,0,Math.PI*2);ctx.strokeStyle=`rgba(55,138,221,${a})`;ctx.lineWidth=2;ctx.stroke()});
+animId=requestAnimationFrame(animLoop)}
+function startAnim(){if(!animId)animLoop()}function stopAnim(){if(animId){cancelAnimationFrame(animId);animId=null}}
+function resetWave(){stopAnim();rings=[];frame=0;updateWave()}
+updateWave();
+
+/* ═══ FEATURE B: 3D RESPONSE SURFACE ═══ */
+const N3=18;let gridData=[];
+function buildGrid(){gridData=[];for(let i=0;i<N3;i++)for(let j=0;j<N3;j++){const Q=50+i*(550/(N3-1)),D=50+j*(1450/(N3-1)),ppv=ppvAt(D,Q,1.562);gridData.push({Q,D,ppv,i,j})}}
+buildGrid();
+function project(x,y,z,rx,ry){const cr=Math.cos(rx),sr=Math.sin(rx),cy2=Math.cos(ry),sy=Math.sin(ry);
+let y1=y*cr-z*sr,z1=y*sr+z*cr;let x1=x*cy2+z1*sy;z1=-x*sy+z1*cy2;return{px:350+x1*.8,py:250-y1*.8,depth:z1}}
+function ppvColor(ppv,mx){const t=Math.min(ppv/mx,1);if(t<.33)return lerpC([39,80,10],[186,117,23],t/.33);if(t<.66)return lerpC([186,117,23],[226,75,74],(t-.33)/.33);return lerpC([226,75,74],[121,31,31],(t-.66)/.34)}
+function lerpC(a,b,t){return`rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`}
+function draw3D(){const rx=+document.getElementById('rX').value*Math.PI/180,ry=+document.getElementById('rY').value*Math.PI/180,mx=+document.getElementById('cMax').value;
+document.getElementById('rXv').textContent=document.getElementById('rX').value;document.getElementById('rYv').textContent=document.getElementById('rY').value;document.getElementById('cMaxv').textContent=mx;
+const c=document.getElementById('surfCanvas'),ctx=c.getContext('2d');ctx.fillStyle='#1a1a2e';ctx.fillRect(0,0,c.width,c.height);
+const faces=[];for(let i=0;i<N3-1;i++)for(let j=0;j<N3-1;j++){const idx=(gi,gj)=>gi*N3+gj;
+const corners=[idx(i,j),idx(i+1,j),idx(i+1,j+1),idx(i,j+1)];const avgPPV=corners.reduce((s,c2)=>s+gridData[c2].ppv,0)/4;
+const pts=corners.map(c2=>{const g=gridData[c2];return project((g.Q-325)/2,(g.ppv-90)/1.5,(g.D-775)/3,rx,ry)});
+const avgDepth=pts.reduce((s,p)=>s+p.depth,0)/4;faces.push({pts,avgPPV,avgDepth,Q:gridData[corners[0]].Q,D:gridData[corners[0]].D})}
+faces.sort((a,b)=>a.avgDepth-b.avgDepth);
+faces.forEach(f=>{ctx.beginPath();ctx.moveTo(f.pts[0].px,f.pts[0].py);f.pts.slice(1).forEach(p=>ctx.lineTo(p.px,p.py));ctx.closePath();
+ctx.fillStyle=ppvColor(f.avgPPV,mx);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=.5;ctx.stroke()});
+// Axis labels
+ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';
+const qLabel=project(150,0,0,rx,ry),dLabel=project(0,0,250,rx,ry),pLabel=project(-180,80,0,rx,ry);
+ctx.fillText('Charge Q (kg)',qLabel.px-30,qLabel.py+20);ctx.fillText('Distance D (m)',dLabel.px-30,dLabel.py+20);ctx.fillText('PPV',pLabel.px,pLabel.py)}
+// Tooltip
+const surfC=document.getElementById('surfCanvas');surfC.addEventListener('mousemove',e=>{const rect=surfC.getBoundingClientRect(),mx2=e.clientX-rect.left,my=e.clientY-rect.top;
+const tip=document.getElementById('surfTip');const rx=+document.getElementById('rX').value*Math.PI/180,ry=+document.getElementById('rY').value*Math.PI/180;
+let best=null,bestD=99;gridData.forEach(g=>{const p=project((g.Q-325)/2,(g.ppv-90)/1.5,(g.D-775)/3,rx,ry);const d=Math.hypot(p.px-mx2,p.py-my);if(d<bestD){bestD=d;best=g}});
+if(best&&bestD<20){tip.style.display='block';tip.style.left=e.clientX+10+'px';tip.style.top=e.clientY-30+'px';
+tip.textContent=`Q=${best.Q.toFixed(0)}kg D=${best.D.toFixed(0)}m PPV=${best.ppv.toFixed(1)}mm/s`}else tip.style.display='none'});
+draw3D();
+
+/* ═══ FEATURE C: DELAY OPTIMIZER ═══ */
+let barChartInst=null,waveChartInst=null;
+function updateDelay(){const Q=+document.getElementById('dQ').value,H=+document.getElementById('dH').value,R=+document.getElementById('dR').value,
+dt=+document.getElementById('dDt').value,D=+document.getElementById('dD').value;
+['dQv','dHv','dRv','dDtv','dDv'].forEach((id,i)=>document.getElementById(id).textContent=[Q,H,R,dt,D][i]);
+const Qs=Q*H*R,Qd=Q*H;const ppvS=ppvAt(D,Qs,1.562),ppvD=ppvAt(D,Qd,1.562);const red=((ppvS-ppvD)/ppvS*100);
+document.getElementById('dMaxQ').textContent=Qd+' kg';document.getElementById('dPPVs').textContent=ppvS.toFixed(1)+' mm/s';
+document.getElementById('dPPVd').textContent=ppvD.toFixed(1)+' mm/s';document.getElementById('dRed').textContent=red.toFixed(1)+'%';
+// Bar chart
+const labels=[],ppvs=[],colors=[];for(let r=1;r<=R;r++){labels.push('Row '+r);const p=ppvAt(D,Qd,1.562);ppvs.push(p);colors.push(p<=5?'#27500A':p<=10?'#BA7517':p<=25?'#E24B4A':'#791F1F')}
+if(barChartInst)barChartInst.destroy();
+barChartInst=new Chart(document.getElementById('barChart'),{type:'bar',data:{labels,datasets:[{label:'PPV per Row (mm/s)',data:ppvs,backgroundColor:colors,borderRadius:6}]},
+options:{responsive:true,plugins:{title:{display:true,text:'Row-wise PPV (Delayed)'},annotation:{}},scales:{y:{beginAtZero:true,title:{display:true,text:'PPV (mm/s)'}},x:{title:{display:true,text:'Blast Row'}}}}});
+// Waveform chart
+const tMax=R*dt+300,tPts=[];for(let t=0;t<tMax;t+=0.5)tPts.push(t);
+const wave=tPts.map(t=>{let v=0;for(let r=0;r<R;r++){const offset=r*dt,tt=t-offset;if(tt>0){const amp=ppvD*Math.exp(-tt/80);v+=amp*Math.sin(2*Math.PI*15*tt/1000)}}return v});
+if(waveChartInst)waveChartInst.destroy();
+waveChartInst=new Chart(document.getElementById('waveChart'),{type:'line',data:{labels:tPts.map(t=>t.toFixed(0)),datasets:[{label:'Particle Velocity (mm/s)',data:wave,borderColor:'#1a3a5c',borderWidth:1.5,pointRadius:0,fill:false}]},
+options:{responsive:true,plugins:{title:{display:true,text:'Simulated Blast Waveform (Time Domain)'}},scales:{x:{title:{display:true,text:'Time (ms)'},ticks:{maxTicksLimit:10}},y:{title:{display:true,text:'Velocity (mm/s)'}}}}});
+}
+setTimeout(()=>updateDelay(),100);
+</script>
+</body>
+</html>

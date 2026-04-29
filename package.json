@@ -1,0 +1,16 @@
+{
+  "name": "ppv_2",
+  "version": "1.0.0",
+  "description": "[![Python 3.9+](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://python.org) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) [![XGBoost](https://img.shields.io/badge/Best_Model-XGBoost-orange.svg)]() [![SHAP](https://img.shields.io/badge/Explainability-SHAP-purple.svg)]()",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "docx": "^9.6.1"
+  }
+}
