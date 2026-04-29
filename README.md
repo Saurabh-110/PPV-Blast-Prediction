@@ -90,24 +90,6 @@ streamlit run app.py
 - **Interactive visualization** of PPV distribution
 - **Download results** as CSV with all predictions
 
----
-
-## 🎨 User Interface Enhancements
-
-
-✨ **Smooth Animations**
-
-- Metric card hover effects (lift + shadow)
-- Slide-in animations for headers
-- Fade-in effects for charts
-- 0.3s smooth color transitions
-
-✨ **Professional Design**
-
-- Responsive layout for all screen sizes
-- Color-coded safety badges (Green/Yellow/Red)
-- Recommendation boxes with visual hierarchy
-- Clean academic styling (no AI indicators)
 
 ---
 
