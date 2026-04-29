@@ -125,9 +125,9 @@ streamlit run app.py
 
 ---
 
-## 📋 Step-by-Step Setup (Minimal Effort)
+## 📋 Step-by-Step Setup 
 
-### **Step 1: Activate Virtual Environment** (1 minute)
+### **Step 1: Activate Virtual Environment** 
 
 ```bash
 # Windows
@@ -140,13 +140,13 @@ source venv/bin/activate
 - Ensures isolated Python environment for dependencies
 - Install venv if not present: `python -m venv venv`
 
-### **Step 2: Install Dependencies** (1 minute)
+### **Step 2: Install Dependencies**
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### **Step 3: Generate Models & Data** (5 minutes)
+### **Step 3: Generate Models & Data** 
 
 ```bash
 python run_all.py
