@@ -95,11 +95,11 @@ streamlit run app.py
 
 ## 📊 Custom Dataset Upload Feature
 
-**Why this feature is valuable for your thesis:**
+**Why this feature is valuable for the thesis:**
 
 - ✅ Demonstrates **real-world scalability** of ML model
 - ✅ Proves **generalization** across different mining sites
-- ✅ Shows **industry-readiness** of your research
+- ✅ Shows **industry-readiness** of the research
 - ✅ Enables **comparative analysis** (predicted vs actual)
 - ✅ Provides **batch processing** capability
 - ✅ Adds **practical validation** component
@@ -197,18 +197,6 @@ figures/
   └── [15+ publication-quality PNG plots]
 ```
 
----
-
-## 🎓 For Your Master's Thesis Defense
-
-### **Recommended Demo Sequence:**
-
-1. **Start Dashboard** → Show dark/light theme toggle
-2. **Tab 1** → Adjust sliders → Show real-time predictions
-3. **Tab 3** → Explain safety zones and DGMS compliance
-4. **Tab 2** → Show SHAP analysis (model transparency)
-5. **Tab 5** → Upload sample mine dataset → Show batch predictions
-6. **Download results** → Prove reproducibility
 
 ### **Key Thesis Strengths to Highlight:**
 
@@ -376,27 +364,6 @@ python src/08_multioutput_prediction.py
 - **DGMS compliance checking** (IS:6922)
 - **Interactive Streamlit dashboard** for real-time predictions
 - **Advanced HTML visualizations** (wave propagation, 3D surface, delay optimizer)
-
----
-
-## ✨ Recent Updates
-
-**Dashboard Enhancements (v2.0):**
-
-- ✅ **Dark/Light Mode Toggle** — Theme buttons in sidebar with smooth transitions
-- ✅ **Smooth Animations** — Card hover effects, slide-in headers, fade-ins
-- ✅ **Custom Dataset Upload (Tab 5)** — Batch predictions from mine surveys
-- ✅ **Improved UX/UI** — Responsive design, readable in both themes
-- ✅ **No AI Indicators** — Clean academic styling, no AI generation hints
-- ✅ **Better Documentation** — Minimal 3-step quick start in README
-
-**What This Means for Your Thesis:**
-
-- Demonstrates **real-world applicability** of ML model
-- Proves **generalization** across mining sites
-- Shows **industry-readiness** of research
-- Adds **practical validation** component
-- Perfect for **live demo** during defense
 
 ---
 
